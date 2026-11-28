@@ -122,7 +122,10 @@ app.post("/api/admin/login", (req, res) => {
 app.post("/api/admin/logout", requireAdmin, (req, res) => {
   const token = sessionFromRequest(req);
   sessions.delete(token);
-  res.setHeader("Set-Cookie", "admin_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0");
+  const production = process.env.NODE_ENV === "production";
+  const secure = production ? "; Secure" : "";
+  const sameSite = production && clientOrigin ? "None" : "Strict";
+  res.setHeader("Set-Cookie", `admin_session=; HttpOnly; SameSite=${sameSite}; Path=/; Max-Age=0${secure}`);
   res.json({ ok: true });
 });
 
