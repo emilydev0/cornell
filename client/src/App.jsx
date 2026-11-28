@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { site } from "./config";
+import { apiUrl } from "./api";
 
 const pad = "px-6 md:px-12 lg:px-20";
 
@@ -177,7 +178,7 @@ function Meet() {
     setError("");
 
     try {
-      const response = await fetch("/api/requests", {
+      const response = await fetch(apiUrl("/api/requests"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(f),

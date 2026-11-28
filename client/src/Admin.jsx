@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import { apiUrl } from "./api";
 
 async function api(path, options = {}) {
-  const response = await fetch(path, {
+  const response = await fetch(apiUrl(path), {
     ...options,
+    credentials: "include",
     headers: {
       "Content-Type": "application/json",
       ...options.headers,

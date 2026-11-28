@@ -3,10 +3,11 @@
 ## Setup
 
 1. Install Node.js 20.19+ and start MongoDB locally, or create a MongoDB Atlas database.
-2. Copy `.env.example` to `.env` and set `MONGODB_URI` and a strong `ADMIN_PASSWORD`.
-3. Run `npm install`, then `npm run dev` from the project root.
+2. Copy `server/.env.example` to `server/.env` and set `MONGODB_URI` and a strong `ADMIN_PASSWORD`.
+3. Copy `client/.env.example` to `client/.env`. Set `VITE_SERVER_URL` to the server's base URL and `CLIENT_URL` in `server/.env` to the client's origin.
+4. Run `npm install` in the root, `client`, and `server` folders, then run `npm run dev` from the project root.
 
-The root development command starts the Vite client and the Express/MongoDB server together. Open the Vite URL printed in the terminal. The client proxies `/api` requests to the server on port 5000.
+The root development command starts the Vite client and the Express/MongoDB server together. The client calls the server directly using `VITE_SERVER_URL`; the server permits browser requests only from the configured `CLIENT_URL`.
 
 ## Admin
 
@@ -14,7 +15,7 @@ Open `/admin` on the client URL and sign in with `ADMIN_PASSWORD`. The dashboard
 
 ## Production
 
-Run `npm run build`, then set `NODE_ENV=production` and run `npm start`. The server hosts `client/dist`. Set `PORT` to change the server port.
+Run `npm run build`, then set `NODE_ENV=production` and run `npm start`. The server hosts `client/dist`. Set `PORT` to change the server port. When hosting the client separately, set `VITE_SERVER_URL` to the API server's URL at build time and `CLIENT_URL` to the deployed client origin on the server.
 
 ## Frontend content
 

@@ -11,6 +11,9 @@ dotenv.config({ path: path.join(serverDir, ".env") });
 const port = Number(process.env.PORT || 5000);
 const adminPassword = process.env.ADMIN_PASSWORD;
 const mongoUri = process.env.MONGODB_URI;
+const clientOrigin = process.env.CLIENT_URL
+  ? new URL(process.env.CLIENT_URL).origin
+  : null;
 
 if (!adminPassword || !mongoUri) {
   throw new Error("Set ADMIN_PASSWORD and MONGODB_URI in server/.env.");
@@ -28,6 +31,21 @@ const sessionLifetime = 8 * 60 * 60 * 1000;
 const root = path.resolve(serverDir, "..");
 
 app.disable("x-powered-by");
+app.use((req, res, next) => {
+  const origin = req.get("Origin");
+  if (origin && clientOrigin && origin !== clientOrigin) {
+    return res.status(403).json({ error: "Origin not allowed." });
+  }
+  if (origin && clientOrigin) {
+    res.setHeader("Access-Control-Allow-Origin", clientOrigin);
+    res.setHeader("Access-Control-Allow-Credentials", "true");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    res.setHeader("Vary", "Origin");
+    if (req.method === "OPTIONS") return res.sendStatus(204);
+  }
+  next();
+});
 app.use(express.json({ limit: "20kb" }));
 
 function sessionFromRequest(req) {
@@ -94,8 +112,10 @@ app.post("/api/admin/login", (req, res) => {
 
   const token = crypto.randomBytes(32).toString("hex");
   sessions.set(token, Date.now() + sessionLifetime);
-  const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
-  res.setHeader("Set-Cookie", `admin_session=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800${secure}`);
+  const production = process.env.NODE_ENV === "production";
+  const secure = production ? "; Secure" : "";
+  const sameSite = production && clientOrigin ? "None" : "Strict";
+  res.setHeader("Set-Cookie", `admin_session=${token}; HttpOnly; SameSite=${sameSite}; Path=/; Max-Age=28800${secure}`);
   res.json({ ok: true });
 });
 
