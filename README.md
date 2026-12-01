@@ -5,9 +5,9 @@
 1. Install Node.js 20.19+ and start MongoDB locally, or create a MongoDB Atlas database.
 2. Copy `server/.env.example` to `server/.env` and set `MONGODB_URI`, a strong `ADMIN_PASSWORD`, and a random `JWT_SECRET`.
 3. Copy `client/.env.example` to `client/.env`. Set `VITE_SERVER_URL` to the server's base URL and `CLIENT_URL` in `server/.env` to the client's origin.
-4. Run `npm install` in the root and `client` folders, then run `npm run dev` from the project root.
+4. Run `npm install` in the root, `server`, and `client` folders, then run `npm run dev` from the project root.
 
-The root development command starts the Vite client and the order API in the root `server.js` together. The client calls the API directly using `VITE_SERVER_URL`; the API permits browser requests only from the configured `CLIENT_URL`.
+The root development command starts the Vite client and `server/server.js` together. The client calls the API directly using `VITE_SERVER_URL`; the API permits browser requests only from the configured `CLIENT_URL`.
 
 ## Admin
 
