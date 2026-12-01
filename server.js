@@ -11,21 +11,21 @@ require("dotenv").config({ path: path.join(__dirname, "server", ".env") });
 const {
   ADMIN_PASSWORD,
   JWT_SECRET,
-  CLIENT_URL = "http://localhost:5173",
+  CLIENT_URL,
   PORT = 5000,
   NODE_ENV,
 } = process.env;
 const MONGO_URI = process.env.MONGO_URI || process.env.MONGODB_URI;
-if (!MONGO_URI || !ADMIN_PASSWORD || !JWT_SECRET) {
+if (!MONGO_URI || !ADMIN_PASSWORD || !JWT_SECRET || !CLIENT_URL) {
   console.error(
-    "Missing MONGO_URI, ADMIN_PASSWORD or JWT_SECRET in server/.env",
+    "Missing MONGO_URI, ADMIN_PASSWORD, JWT_SECRET or CLIENT_URL in server/.env",
   );
   process.exit(1);
 }
 
 const app = express();
 app.set("trust proxy", 1);
-app.use(cors({ origin: CLIENT_URL.split(",").map((s) => s.trim()) }));
+app.use(cors({ origin: CLIENT_URL }));
 app.use(express.json({ limit: "100kb" }));
 
 /* ---------- Constants ---------- */
