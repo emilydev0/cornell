@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { site } from "./config";
-import { apiUrl } from "./api";
+import Booking from "./Booking";
+import Video from "./Video";
 
 const pad = "px-6 md:px-12 lg:px-20";
 
@@ -30,7 +31,7 @@ function Nav() {
           <li key={n.href}><a href={n.href} className="hover:text-crimson">{n.label}</a></li>
         ))}
       </ul>
-      <a href="#meet" className="bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-crimson">Request a meet & greet</a>
+      <a href="#book" className="bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-crimson">Order now</a>
     </nav>
   );
 }
@@ -50,7 +51,7 @@ function Hero() {
             ))}
           </h1>
           <p className="hero-in mt-8 max-w-md text-lg leading-relaxed text-slate" style={d(650)}>{hero.intro}</p>
-          <a href="#meet" className="hero-in mt-8 inline-block bg-crimson px-6 py-3 font-medium text-white hover:bg-ink" style={d(750)}>{hero.cta}</a>
+          <a href="#book" className="hero-in mt-8 inline-block bg-crimson px-6 py-3 font-medium text-white hover:bg-ink" style={d(750)}>{hero.cta}</a>
         </div>
         <div className="hero-in relative h-[30rem] lg:col-span-5 lg:h-[36rem]" style={d(300)}>
           <Img img={images.hero1} className="absolute right-0 top-0 h-[84%] w-[76%] grayscale" />
@@ -127,7 +128,7 @@ function Gallery() {
       <div className="grid gap-4 md:grid-cols-3 md:grid-rows-2">
         <Img img={g[0]} className="h-80 w-full md:row-span-2 md:h-full md:min-h-[32rem]" />
         <Img img={g[1]} className="h-64 w-full" />
-        <Img img={g[2]} className="h-64 w-full" />
+        <Video video={site.videos.gallery} className="aspect-video w-full md:aspect-auto md:h-64" />
       </div>
     </section>
   );
@@ -145,7 +146,10 @@ function Reviews() {
   const items = site.reviews.items.slice(0, 4);
   return (
     <section id="reviews" className={`${pad} bg-white py-24`}>
-      <h2 className="max-w-3xl font-serif text-5xl italic leading-tight md:text-6xl">{site.reviews.heading}</h2>
+      <div className="grid items-end gap-10 lg:grid-cols-12">
+        <h2 className="font-serif text-5xl italic leading-tight md:text-6xl lg:col-span-7">{site.reviews.heading}</h2>
+        <Video video={site.videos.reviews} className="aspect-video w-full lg:col-span-5 h-100" />
+      </div>
       <div className="mt-14 grid gap-x-16 gap-y-12 md:grid-cols-2">
         {items.map((r, i) => (
           <figure key={i} className="border-t-2 border-ink pt-6">
@@ -162,84 +166,11 @@ function Reviews() {
   );
 }
 
-function Meet() {
-  const { meet, teamEmail, images } = site;
-  const [f, setF] = useState({ name: "", email: "", city: "", type: meet.types[0], message: "" });
-  const [sent, setSent] = useState(false);
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
-
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState("");
-
-  const submit = async (e) => {
-    e.preventDefault();
-    setSubmitting(true);
-    setSent(false);
-    setError("");
-
-    try {
-      const response = await fetch(apiUrl("/api/requests"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(f),
-      });
-
-      if (!response.ok) {
-        const result = await response.json();
-        throw new Error(result.error || "Unable to send your request.");
-      }
-
-      setSent(true);
-      setF({ name: "", email: "", city: "", type: meet.types[0], message: "" });
-    } catch (requestError) {
-      setError(requestError.message || "Unable to send your request. Please try again.");
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const [before, after] = site.meet.heading.split(meet.highlight);
-  const field = "w-full border-b border-white/40 bg-transparent py-3 text-white placeholder:text-white/40 focus:border-marker focus:outline-none";
-  const label = "block text-sm text-white/70";
-
-  return (
-    <section id="meet" className={`${pad} bg-navy py-24 text-white`}>
-      <div className="grid gap-16 lg:grid-cols-2">
-        <div>
-          <h2 className="font-display text-5xl font-black leading-[1.02] tracking-tight md:text-6xl">
-            {before}<mark className="bg-marker px-1 text-ink">{meet.highlight}</mark>{after}
-          </h2>
-          <p className="mt-6 max-w-md text-lg leading-relaxed text-white/80">{meet.body}</p>
-          <Img img={images.meet} className="mt-10 aspect-[4/3] w-full max-w-md" />
-        </div>
-        <form onSubmit={submit} className="space-y-6">
-          <div className="grid gap-6 sm:grid-cols-2">
-            <div><label htmlFor="name" className={label}>Full name</label><input id="name" required value={f.name} onChange={set("name")} className={field} autoComplete="name" /></div>
-            <div><label htmlFor="email" className={label}>Email</label><input id="email" type="email" required value={f.email} onChange={set("email")} className={field} autoComplete="email" /></div>
-            <div><label htmlFor="city" className={label}>City and country</label><input id="city" required value={f.city} onChange={set("city")} className={field} autoComplete="address-level2" /></div>
-            <div>
-              <label htmlFor="type" className={label}>Request type</label>
-              <select id="type" value={f.type} onChange={set("type")} className={`${field} [&>option]:text-ink`}>
-                {meet.types.map((t) => <option key={t}>{t}</option>)}
-              </select>
-            </div>
-          </div>
-          <div><label htmlFor="message" className={label}>Message</label><textarea id="message" rows={4} required value={f.message} onChange={set("message")} className={field} /></div>
-          <button type="submit" disabled={submitting} className="bg-marker px-8 py-3 font-semibold text-ink hover:bg-white disabled:cursor-wait disabled:opacity-70">{submitting ? "Sending..." : meet.button}</button>
-          {sent && <p role="status" className="text-white/80">{meet.sent}</p>}
-          {error && <p role="alert" className="text-red-200">{error}</p>}
-          <p className="text-sm text-white/60">Or email the team directly: <a href={`mailto:${teamEmail}`} className="underline underline-offset-4">{teamEmail}</a></p>
-        </form>
-      </div>
-    </section>
-  );
-}
-
 function Faq() {
   return (
     <section id="faq" className={`${pad} grid gap-12 py-24 lg:grid-cols-12`}>
       <h2 className="font-display text-5xl font-black leading-none tracking-tight lg:col-span-5 md:text-6xl">
-        Before you <span className="bg-marker px-1">write in.</span>
+        Before you <span className="bg-marker px-1">order.</span>
       </h2>
       <div className="lg:col-span-7">
         {site.faq.map((x) => (
@@ -276,7 +207,7 @@ export default function App() {
         <Career />
         <Gallery />
         <Reviews />
-        <Meet />
+        <Booking />
         <Faq />
       </main>
       <Footer />

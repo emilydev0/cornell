@@ -14,7 +14,7 @@ export const site = {
     { label: "About", href: "#about" },
     { label: "Career", href: "#career" },
     { label: "Reviews", href: "#reviews" },
-    { label: "Meet & greet", href: "#meet" },
+    { label: "Order", href: "#book" },
     { label: "FAQ", href: "#faq" },
   ],
 
@@ -23,7 +23,7 @@ export const site = {
     lines: ["Cornell", "Young", "IV"],
     intro:
       "From Kirkwood, Missouri to Hillman College. Former college wide receiver, now Shaquille Johnson in Netflix’s A Different World.",
-    cta: "Request a meet & greet",
+    cta: "Order from Cornell",
     stats: [
       { value: "No. 1", label: "on Netflix’s US chart at launch" },
       { value: "Season 2", label: "already confirmed" },
@@ -58,16 +58,36 @@ export const site = {
         label: "Gallery 2",
         alt: "Cornell Young IV in character as Shaquille Johnson in a campus scene. Replace with an official still.",
       },
-      {
-        src: "/images/gallery-3.jpg",
-        label: "Gallery 3",
-        alt: "Cornell Young IV greeting fans at a meet and greet. Replace with a photo from your last event.",
-      },
     ],
     meet: {
       src: "/images/meet.jpg",
       label: "Meet & greet photo",
       alt: "Cornell Young IV posing with a group of fans at a meet and greet. Replace with a photo from the last session.",
+    },
+  },
+
+  // ─── VIDEOS (Cornell meeting fans) ───────────────────────────
+  // Replace each `src` with your link. Accepts a YouTube link, a Vimeo link,
+  // or a direct .mp4 / .webm file link. `poster` (optional) is the cover
+  // image for direct files only. Leave `src` empty to show a placeholder.
+  videos: {
+    gallery: {
+      src: "/vids/corn1.mp4", // ← link #1 (shown in "On set and on the road")
+      poster: "",
+      label: "Fan video 1",
+      alt: "Short clip of Cornell Young IV greeting fans at a meet and greet. Replace with a clip from your last event.",
+    },
+    reviews: {
+      src: "/vids/corn2.mp4", // ← link #2 (shown next to the fan reviews)
+      poster: "",
+      label: "Fan video 2",
+      alt: "Clip of fans meeting Cornell Young IV and reacting. Replace with a fan moment from your last session.",
+    },
+    order: {
+      src: "/vids/corn3.mp4", // ← link #3 (shown at the top of the order section)
+      poster: "",
+      label: "Fan video 3",
+      alt: "Clip of Cornell Young IV talking with a fan, showing what an order feels like. Replace with your own clip.",
     },
   },
 
@@ -159,39 +179,39 @@ export const site = {
     ],
   },
 
-  meet: {
-    heading: "Interested in the next meet & greet?",
-    highlight: "next meet & greet",
-    body: "Tell Cornell’s team a little about yourself and what you have in mind. They will reply by email with dates, location and how to reserve a place.",
-    types: [
-      "Fan meet & greet",
-      "Private or group session",
-      "Event or brand appearance",
-    ],
-    button: "Send request",
-    sent: "Your request has been sent to the team.",
+  book: {
+    heading: "Order from Cornell",
+    highlight: "from Cornell",
+    body: "Personal videos, a live video call, or a meet & greet. Pick one, pay with your preferred method, and upload your receipt. The team checks it and emails you.",
+    videoNote: "Videos are short and personal. The team may decline requests that are explicit, harmful or promote a business or product.",
+    callNote: "The team emails you to confirm the exact time after your payment is checked.",
+    meetNote: "The team emails you with the date and place after your payment is checked.",
+    videoDelivery: "Your video arrives by email within 2 days of approval.",
+    bookingDelivery: "The team will email you to arrange the details.",
+    merchDelivery: "The team will email you when it ships.",
+    lookupHeading: "Already ordered? Check your order",
   },
 
   faq: [
     {
-      q: "How do I take part in the next meet & greet?",
-      a: "Send a request with the form above. The team replies with dates, location and booking steps.",
+      q: "How does ordering work?",
+      a: "Pick an option, fill in the details, pay with the method you prefer and upload your receipt. You get a reference code right away.",
     },
     {
-      q: "How long will I wait for a reply?",
-      a: "within three business days.",
+      q: "When do I get my video?",
+      a: "By email within 2 days of the team approving your payment. Check spam if you do not see it.",
     },
-    // {
-    //   q: "Can I bring friends or family?",
-    //   a: "Replace with your group policy. Mention the group size in your request so the team can plan.",
-    // },
-    // {
-    //   q: "Is there a cost to attend?",
-    //   a: "Replace with pricing or say that details are included in the team’s reply.",
-    // },
     {
-      q: "Can Cornell appear at my event?",
-      a: "Choose “Event or brand appearance” in the form and include the date, city and audience.",
+      q: "What is the custom video?",
+      a: "Describe exactly what you want. It costs the same as any video. If the team needs to adjust the idea, they email you.",
+    },
+    {
+      q: "What does the meet & greet include?",
+      a: "Time with Cornell and a signed item. The team emails you the date and place once your payment is confirmed.",
+    },
+    {
+      q: "How can I check my order?",
+      a: "Use your reference code and email in “Check your order” above.",
     },
   ],
 

@@ -70,7 +70,11 @@ function requireAdmin(req, res, next) {
 }
 
 function validText(value, maxLength) {
-  return typeof value === "string" && value.trim().length > 0 && value.trim().length <= maxLength;
+  return (
+    typeof value === "string" &&
+    value.trim().length > 0 &&
+    value.trim().length <= maxLength
+  );
 }
 
 app.post("/api/requests", async (req, res, next) => {
@@ -83,7 +87,12 @@ app.post("/api/requests", async (req, res, next) => {
     !requestTypes.includes(type) ||
     !validText(message, 5000)
   ) {
-    return res.status(400).json({ error: "Please provide a valid name, email, city, request type, and message." });
+    return res
+      .status(400)
+      .json({
+        error:
+          "Please provide a valid name, email, city, request type, and message.",
+      });
   }
 
   try {
@@ -103,9 +112,16 @@ app.post("/api/requests", async (req, res, next) => {
 });
 
 app.post("/api/admin/login", (req, res) => {
-  const submittedPassword = typeof req.body?.password === "string" ? req.body.password : "";
-  const expectedHash = crypto.createHash("sha256").update(adminPassword).digest();
-  const submittedHash = crypto.createHash("sha256").update(submittedPassword).digest();
+  const submittedPassword =
+    typeof req.body?.password === "string" ? req.body.password : "";
+  const expectedHash = crypto
+    .createHash("sha256")
+    .update(adminPassword)
+    .digest();
+  const submittedHash = crypto
+    .createHash("sha256")
+    .update(submittedPassword)
+    .digest();
   if (!crypto.timingSafeEqual(expectedHash, submittedHash)) {
     return res.status(401).json({ error: "Incorrect admin password." });
   }
@@ -115,7 +131,10 @@ app.post("/api/admin/login", (req, res) => {
   const production = process.env.NODE_ENV === "production";
   const secure = production ? "; Secure" : "";
   const sameSite = production && clientOrigin ? "None" : "Strict";
-  res.setHeader("Set-Cookie", `admin_session=${token}; HttpOnly; SameSite=${sameSite}; Path=/; Max-Age=28800${secure}`);
+  res.setHeader(
+    "Set-Cookie",
+    `admin_session=${token}; HttpOnly; SameSite=${sameSite}; Path=/; Max-Age=28800${secure}`,
+  );
   res.json({ ok: true });
 });
 
@@ -125,14 +144,29 @@ app.post("/api/admin/logout", requireAdmin, (req, res) => {
   const production = process.env.NODE_ENV === "production";
   const secure = production ? "; Secure" : "";
   const sameSite = production && clientOrigin ? "None" : "Strict";
-  res.setHeader("Set-Cookie", `admin_session=; HttpOnly; SameSite=${sameSite}; Path=/; Max-Age=0${secure}`);
+  res.setHeader(
+    "Set-Cookie",
+    `admin_session=; HttpOnly; SameSite=${sameSite}; Path=/; Max-Age=0${secure}`,
+  );
   res.json({ ok: true });
 });
 
 app.get("/api/admin/requests", requireAdmin, async (req, res, next) => {
   try {
     const requests = await req.app.locals.requests
-      .find({}, { projection: { name: 1, email: 1, city: 1, type: 1, message: 1, createdAt: 1 } })
+      .find(
+        {},
+        {
+          projection: {
+            name: 1,
+            email: 1,
+            city: 1,
+            type: 1,
+            message: 1,
+            createdAt: 1,
+          },
+        },
+      )
       .sort({ createdAt: -1 })
       .limit(500)
       .toArray();
@@ -158,18 +192,24 @@ if (process.env.NODE_ENV === "production") {
 app.use((error, req, res, next) => {
   console.error(error);
   if (res.headersSent) return next(error);
-  const status = Number.isInteger(error.status) && error.status >= 400 && error.status < 500
-    ? error.status
-    : 500;
+  const status =
+    Number.isInteger(error.status) && error.status >= 400 && error.status < 500
+      ? error.status
+      : 500;
   res.status(status).json({
-    error: status < 500 ? "The submitted request could not be processed." : "An unexpected server error occurred.",
+    error:
+      status < 500
+        ? "The submitted request could not be processed."
+        : "An unexpected server error occurred.",
   });
 });
 
 try {
   await mongo.connect();
   app.locals.requests = mongo.db().collection("contact_requests");
-  app.listen(port, () => console.log(`Server listening on http://localhost:${port}`));
+  app.listen(port, () =>
+    console.log(`Server listening on http://localhost:${port}`),
+  );
 } catch (error) {
   console.error("Could not connect to MongoDB:", error);
   process.exitCode = 1;
