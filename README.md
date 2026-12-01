@@ -15,7 +15,7 @@ Open `/admin` on the client URL and sign in with `ADMIN_PASSWORD`. The dashboard
 
 ## Production
 
-Run `npm run build`, then set `NODE_ENV=production` and run `npm start`. The API hosts `client/dist`. Set `PORT` to change the server port. When hosting the client separately, set `VITE_SERVER_URL` to the API server's URL at build time and `CLIENT_URL` to the deployed client origin on the server.
+Run `npm run build`, then set `NODE_ENV=production` and run `npm start`. The API hosts `client/dist` when that build is present. If the client is deployed separately (for example, on Vercel), the API can run without a local client build. Set `PORT` to change the server port. When hosting the client separately, set `VITE_SERVER_URL` to the API server's URL at build time and `CLIENT_URL` to the deployed client origin on the server.
 
 ## Frontend content
 

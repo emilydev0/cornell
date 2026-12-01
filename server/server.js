@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import dotenv from "dotenv";
@@ -182,11 +183,15 @@ app.get("/api/admin/requests", requireAdmin, async (req, res, next) => {
 });
 
 if (process.env.NODE_ENV === "production") {
-  app.use(express.static(path.join(root, "client", "dist")));
-  app.get("/{*path}", (req, res, next) => {
-    if (req.path.startsWith("/api/")) return next();
-    res.sendFile(path.join(root, "client", "dist", "index.html"));
-  });
+  const clientDist = path.join(root, "client", "dist");
+  const clientIndex = path.join(clientDist, "index.html");
+  if (existsSync(clientIndex)) {
+    app.use(express.static(clientDist));
+    app.get("/{*path}", (req, res, next) => {
+      if (req.path.startsWith("/api/")) return next();
+      res.sendFile(clientIndex);
+    });
+  }
 }
 
 app.use((error, req, res, next) => {
