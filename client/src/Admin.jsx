@@ -111,6 +111,48 @@ function Orders() {
   );
 }
 
+function Checkouts() {
+  const [checkouts, setCheckouts] = useState([]);
+  const [err, setErr] = useState("");
+  const load = useCallback(() => adminReq("/api/admin/checkouts").then(setCheckouts).catch((x) => setErr(x.message)), []);
+  useEffect(() => { load(); }, [load]);
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-slate">People who continued to payment but have not submitted an order.</p>
+        <button onClick={load} className={btn}>Refresh</button>
+      </div>
+      {err && <p role="alert" className="mt-4 text-crimson">{err}</p>}
+      {!checkouts.length && !err && <p className="mt-6 text-slate">No unfinished checkouts.</p>}
+      <div className="mt-6 space-y-5">
+        {checkouts.map((c) => {
+          const d = c.details || {};
+          const sh = d.shipping;
+          return (
+            <article key={c._id} className="border-t-2 border-ink bg-white p-5">
+              <header className="flex flex-wrap items-center justify-between gap-3">
+                <strong className="font-display text-xl">{c.title} <span className="font-sans text-base font-normal text-slate">({KIND_NAME[c.kind]})</span></strong>
+                <span className="bg-marker px-2 py-0.5 text-sm font-medium">Unfinished checkout</span>
+              </header>
+              <p className="mt-3 font-medium">{money(c.amountUsd)}</p>
+              <p className="mt-1 text-sm">
+                {c.fullName}, <a className="underline" href={`mailto:${c.email}`}>{c.email}</a>
+                {c.phone && <>, <a className="underline" href={`tel:${c.phone.replace(/\s/g, "")}`}>{c.phone}</a></>}
+              </p>
+              <div className="mt-3 space-y-1 border-t border-ink/15 pt-3">
+                <Row k="For" v={d.forName} /><Row k="Occasion" v={d.occasion} /><Row k="Request" v={d.instructions} /><Row k="Pronunciation" v={d.pronunciation} />
+                <Row k="Preferred times" v={d.preferredTimes} /><Row k="Time zone / city" v={d.timeZone} /><Row k="Notes" v={d.notes} /><Row k="Size" v={d.size} />
+                {sh && <Row k="Ship to" v={[sh.line1, sh.line2, `${sh.city}${sh.state ? `, ${sh.state}` : ""} ${sh.zip}`, sh.country].filter(Boolean).join("\n")} />}
+              </div>
+              <p className="mt-3 text-xs text-slate">Started {new Date(c.createdAt).toLocaleString()}</p>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 const blank = { title: "", kind: "video", description: "", priceUsd: 90, active: true, sortOrder: 0, slotsTotal: 0, includesText: "", collectShipping: false, shippingFeeUsd: 0, sizes: "", isCustom: false };
 
 function Offerings() {
@@ -253,13 +295,14 @@ export default function Admin() {
         </div>
         <button className="bg-ink px-4 py-2 text-white" onClick={() => { token.clear(); setAuthed(false); }}>Sign out</button>
       </header>
-      <nav className="mt-8 flex gap-2 border-b border-ink/20 pb-3" aria-label="Admin sections">
-        {[["orders", "Orders"], ["offerings", "Offerings"], ["payments", "Payments & limits"]].map(([k, l]) => (
+      <nav className="mt-8 flex flex-wrap gap-2 border-b border-ink/20 pb-3" aria-label="Admin sections">
+        {[["orders", "Orders"], ["checkouts", "Unfinished checkouts"], ["offerings", "Offerings"], ["payments", "Payments & limits"]].map(([k, l]) => (
           <button key={k} onClick={() => setTab(k)} aria-current={tab === k} className={`px-4 py-2 ${tab === k ? "bg-ink text-white" : "border border-ink/30"}`}>{l}</button>
         ))}
       </nav>
       <div className="mt-8">
         {tab === "orders" && <Orders />}
+        {tab === "checkouts" && <Checkouts />}
         {tab === "offerings" && <Offerings />}
         {tab === "payments" && <Payments />}
       </div>

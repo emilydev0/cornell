@@ -110,6 +110,7 @@ const Order = mongoose.model(
   new mongoose.Schema(
     {
       ref: { type: String, unique: true },
+      checkoutId: { type: mongoose.Schema.Types.ObjectId, ref: "Checkout" },
       fullName: String,
       email: String,
       phone: { type: String, default: "" },
@@ -149,6 +150,42 @@ const Order = mongoose.model(
       customPaymentInfo: String,
       proofUrls: [String],
       status: { type: String, enum: STATUSES, default: "pending" },
+    },
+    { timestamps: true },
+  ),
+);
+
+const Checkout = mongoose.model(
+  "Checkout",
+  new mongoose.Schema(
+    {
+      fullName: String,
+      email: String,
+      phone: { type: String, default: "" },
+      offering: { type: mongoose.Schema.Types.ObjectId, ref: "Offering" },
+      title: String,
+      kind: { type: String, enum: KINDS },
+      priceUsd: Number,
+      shippingFeeUsd: { type: Number, default: 0 },
+      amountUsd: Number,
+      details: {
+        forName: String,
+        occasion: String,
+        instructions: String,
+        pronunciation: String,
+        preferredTimes: String,
+        timeZone: String,
+        notes: String,
+        size: String,
+        shipping: {
+          line1: String,
+          line2: String,
+          city: String,
+          state: String,
+          zip: String,
+          country: String,
+        },
+      },
     },
     { timestamps: true },
   ),
@@ -317,6 +354,36 @@ async function orderInput(b) {
 /* ---------- Public routes ---------- */
 app.get("/api/health", (req, res) => res.json({ ok: true }));
 
+app.post(
+  "/api/checkouts",
+  orderLimiter,
+  h(async (req, res) => {
+    const input = await orderInput(req.body || {});
+    if (input.error) return res.status(400).json({ error: input.error });
+    const checkout = await Checkout.create(input.data);
+    res.status(201).json({ checkoutId: checkout._id });
+  }),
+);
+
+app.patch(
+  "/api/checkouts/:id",
+  orderLimiter,
+  h(async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id))
+      return res.status(404).json({ error: "Checkout not found." });
+    const input = await orderInput(req.body || {});
+    if (input.error) return res.status(400).json({ error: input.error });
+    const checkout = await Checkout.findByIdAndUpdate(
+      req.params.id,
+      input.data,
+      { new: true, runValidators: true },
+    );
+    if (!checkout)
+      return res.status(404).json({ error: "Checkout not found." });
+    res.json({ checkoutId: checkout._id });
+  }),
+);
+
 app.get(
   "/api/offerings",
   h(async (req, res) => {
@@ -404,8 +471,23 @@ app.post(
     if (!proofUrls.length)
       return bad("Upload your receipt or gift card photos.");
 
+    let checkoutId;
+    if (b.checkoutId) {
+      if (!mongoose.isValidObjectId(b.checkoutId))
+        return bad("This checkout could not be verified. Please try again.");
+      const checkout = await Checkout.findOne({
+        _id: b.checkoutId,
+        email: data.email,
+        offering: offering._id,
+      });
+      if (!checkout)
+        return bad("This checkout could not be verified. Please try again.");
+      checkoutId = checkout._id;
+    }
+
     const settings = await getSettings();
     const doc = { ...data, method: b.method, proofUrls };
+    if (checkoutId) doc.checkoutId = checkoutId;
 
     if (b.method === "xmr") {
       if (!settings.xmrAddress)
@@ -523,6 +605,21 @@ app.get(
   auth,
   h(async (req, res) => {
     res.json(await Order.find().sort({ createdAt: -1 }).limit(500));
+  }),
+);
+
+app.get(
+  "/api/admin/checkouts",
+  auth,
+  h(async (req, res) => {
+    const completedCheckoutIds = await Order.distinct("checkoutId", {
+      checkoutId: { $type: "objectId" },
+    });
+    res.json(
+      await Checkout.find({ _id: { $nin: completedCheckoutIds } })
+        .sort({ createdAt: -1 })
+        .limit(500),
+    );
   }),
 );
 

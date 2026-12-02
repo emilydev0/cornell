@@ -46,6 +46,8 @@ function Checkout({ offering, onClose }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [ref, setRef] = useState("");
+  const [checkoutId, setCheckoutId] = useState("");
+  const [savingCheckout, setSavingCheckout] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
   const shipping = offering.collectShipping ? offering.shippingFeeUsd : 0;
@@ -66,7 +68,35 @@ function Checkout({ offering, onClose }) {
   const hasAnyMethod = methods.length > 0 || !!settings?.xmrAddress || giftAllowed;
   const picked = choice?.type === "custom" ? methods.find((m) => m.id === choice.id) : null;
 
-  const toPay = (e) => { e.preventDefault(); setError(""); setStep("pay"); };
+  const orderDetails = () => {
+    const details = {};
+    if (offering.kind === "video") Object.assign(details, { forName: f.forName, occasion: f.occasion, instructions: f.instructions, pronunciation: f.pronunciation });
+    if (offering.kind === "call" || offering.kind === "meet") Object.assign(details, { preferredTimes: f.preferredTimes, timeZone: f.timeZone, notes: f.notes });
+    if (offering.sizes.length) details.size = f.size;
+    if (offering.collectShipping) details.shipping = { line1: f.line1, line2: f.line2, city: f.city, state: f.state, zip: f.zip, country: f.country };
+    return details;
+  };
+  const checkoutDetails = () => ({
+    offeringId: offering.id,
+    fullName: f.fullName,
+    email: f.email,
+    phone: buildPhone(phone),
+    details: orderDetails(),
+  });
+  const toPay = async (e) => {
+    e.preventDefault();
+    setError("");
+    setSavingCheckout(true);
+    try {
+      const checkout = await api.saveCheckout(checkoutDetails(), checkoutId);
+      setCheckoutId(checkout.checkoutId);
+      setStep("pay");
+    } catch (x) {
+      setError(x.message);
+    } finally {
+      setSavingCheckout(false);
+    }
+  };
 
   const onFiles = async (e) => {
     const files = [...(e.target.files || [])].slice(0, 6 - proofs.length);
@@ -84,15 +114,11 @@ function Checkout({ offering, onClose }) {
     setError("");
     if (!choice) return setError("Choose how you are paying.");
     if (!proofs.length) return setError("Upload your payment receipt first.");
+    if (!checkoutId) return setError("Please continue to payment again before submitting.");
     setBusy(true);
     try {
-      const details = {};
-      if (offering.kind === "video") Object.assign(details, { forName: f.forName, occasion: f.occasion, instructions: f.instructions, pronunciation: f.pronunciation });
-      if (offering.kind === "call" || offering.kind === "meet") Object.assign(details, { preferredTimes: f.preferredTimes, timeZone: f.timeZone, notes: f.notes });
-      if (offering.sizes.length) details.size = f.size;
-      if (offering.collectShipping) details.shipping = { line1: f.line1, line2: f.line2, city: f.city, state: f.state, zip: f.zip, country: f.country };
       const res = await api.order({
-        offeringId: offering.id, fullName: f.fullName, email: f.email, phone: buildPhone(phone), details,
+        ...checkoutDetails(), checkoutId,
         method: choice.type, paymentMethodId: choice.id, proofUrls: proofs,
         giftCardType: gift.type, giftCardValueUsd: gift.value, giftCardNote: gift.note,
       });
@@ -173,7 +199,7 @@ function Checkout({ offering, onClose }) {
               </fieldset>
             )}
             {offering.includesText && <p className="border-l-4 border-marker pl-3 font-medium">{offering.includesText}</p>}
-            <button className="bg-crimson px-8 py-3 font-semibold text-white hover:bg-ink">Continue to payment</button>
+            <button disabled={savingCheckout} className="bg-crimson px-8 py-3 font-semibold text-white hover:bg-ink disabled:cursor-wait disabled:opacity-70">{savingCheckout ? "Saving…" : "Continue to payment"}</button>
           </form>
         )}
 

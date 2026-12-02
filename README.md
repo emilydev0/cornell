@@ -11,7 +11,7 @@ The root development command starts the Vite client and `server/server.js` toget
 
 ## Admin
 
-Open `/admin` on the client URL and sign in with `ADMIN_PASSWORD`. The dashboard lists submitted requests. The password stays on the server; the dashboard uses a short-lived, HTTP-only session cookie.
+Open `/admin` on the client URL and sign in with `ADMIN_PASSWORD`. The dashboard lists submitted orders and unfinished checkouts from visitors who continued to payment but did not submit an order. The password stays on the server.
 
 ## Production
 

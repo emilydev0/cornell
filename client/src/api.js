@@ -25,6 +25,7 @@ export const api = {
   order: (body) => request("/api/orders", { method: "POST", body }),
   status: (body) => request("/api/orders/status", { method: "POST", body }),
   login: (password) => request("/api/admin/login", { method: "POST", body: { password } }),
+  saveCheckout: (body, checkoutId) => request(checkoutId ? `/api/checkouts/${checkoutId}` : "/api/checkouts", { method: checkoutId ? "PATCH" : "POST", body }),
 };
 export const adminReq = (path, opts = {}) => request(path, { ...opts, auth: true });
 
